@@ -1,9 +1,10 @@
 # Art Prime Interiors
 
-This is the website for Art Prime Interiors in Nairobi. I keep the shop easy to browse and use the Studio to showcase our interior design work. Product and project content lives in Google Sheets so I can update it without changing the website code.
+This is the website for Art Prime Interiors in Nairobi. I keep the shop easy to browse and use the Studio to showcase our interior design work. I manage the shop in Supabase and the Studio portfolio in Google Sheets.
 
 - [Visit the website](https://collinsiswerve.github.io/artprime-web/)
-- [Open the admin workbook](https://docs.google.com/spreadsheets/d/1A7pErif9dQMJ8Q-yclWOFDSgKzUNg4qLFbm6u-_Be5k/edit)
+- [Manage the shop in Supabase](https://supabase.com/dashboard/project/xxxmotwbszecciioiljx/editor)
+- [Open the Studio workbook](https://docs.google.com/spreadsheets/d/1A7pErif9dQMJ8Q-yclWOFDSgKzUNg4qLFbm6u-_Be5k/edit)
 - [Publish the website](https://github.com/collinsiswerve/artprime-web/actions/workflows/publish-site.yml)
 - [Read the detailed Studio guide](docs/STUDIO_CONTENT.md)
 
@@ -13,39 +14,28 @@ The site is static HTML, CSS and JavaScript, hosted on GitHub Pages. Customers c
 
 | What I want to change | Where I edit it | When it appears |
 | --- | --- | --- |
-| Shop products, prices, availability and photos | `Sheet1` in the admin workbook | On a fresh page load after Google serves the change |
+| Shop details, prices and availability | Supabase → public → products | On the next shop reload |
+| Extra photos and product video | Supabase → public → product_media | When the product is reopened |
+| Customer rating approval | Supabase → shop_private → product_ratings | The approved average and count update on the next shop reload |
 | Studio project details and cover photos | `Projects` | After importing and publishing through GitHub Actions |
 | Studio gallery photographs | `ProjectImages` | After importing and publishing through GitHub Actions |
 | Day-to-day instructions | `Instructions` in the workbook | Immediately in the workbook; this tab is not displayed on the website |
 | Page wording, layout, contacts and social links | The HTML and assets in this repository | After the change reaches `main` and deployment succeeds |
 | Privacy policy and terms | `privacy.html` and `terms.html` | After deployment succeeds |
 
-**Keep `Sheet1` first in the workbook.** The shop reads the default tab, while the Studio importer reads its two tabs by name. Do not rename the Studio tabs or move the instructions tab ahead of the shop.
+The Studio importer reads `Projects` and `ProjectImages` by name. The original shop tab is a reference copy from the migration.
 
 The workbook is publicly readable for the catalogue integration. It contains public product and portfolio content only. Client addresses, private project details, orders, payment records, passwords and API secrets belong elsewhere. An unchecked `published` box keeps a project off the Studio page; it does not make that row or its image links private.
 
 ## Updating the shop
 
-Start in row 2 of `Sheet1`, with one product per row. Keep these columns in this order:
+Open **Art Prime Shop → Table Editor**. In the **public** schema, choose **products**. Use a permanent text ID for each item because saved carts and shared product links use that ID. Enter its name, description, cover photo URL and regular price in KES. A sale requires a lower positive sale price and **is_on_sale**. Set **is_new_arrival** and **is_best_seller** for their collection tabs. Use **is_sold_out** to show an unavailable item or clear **published** to take it off the shop. Lower **sort_order** values appear first.
 
-| Column | Header | What I enter |
-| --- | --- | --- |
-| A | `id` | A unique, permanent product ID. Numbers or text work. |
-| B | `name` | The product's public name. |
-| C | `image` | One direct, public image URL. |
-| D | `originalPrice` | The regular price in KES, entered as a positive number. |
-| E | `salePrice` | A positive sale price lower than the regular price, when applicable. |
-| F | `isNewArrival` | `TRUE` to include it in New Arrivals; otherwise `FALSE`. |
-| G | `isBestSeller` | `TRUE` to include it in Best Sellers; otherwise `FALSE`. |
-| H | `isOnSale` | `TRUE` to show a valid sale price and include it in Sale. |
-| I | `description` | A plain-text description, including useful material, size and search words. |
-| J | `isSoldOut` | `TRUE` to show Sold Out and prevent ordering; `FALSE` when available. |
+**Add gallery photos or a video.** In **public → product_media**, insert one row per additional view. Choose the **product_id**, set **kind** to `image` or `video`, paste an HTTPS **url**, and enter a short **alt_text** describing the view. Give the views sort orders such as 10, 20, 30. The product cover opens first. Each product supports one optional video. Use a YouTube watch, Shorts or share link with embedding enabled, or a direct playable MP4/WebM URL. On a phone, swipe between images or use the thumbnails and arrows. A video loads when the visitor selects Play.
 
-Enter prices as numbers such as `25000`, without `KES` or currency symbols. A filled sale price alone does not activate a sale: column H must also be `TRUE`, and the sale price must be lower than the regular price.
+**Moderate ratings.** In Table Editor select the **shop_private** schema, open **product_ratings** and filter **approved** to false. Set **approved** to true for a genuine submission. Apply the same criteria to positive and negative scores. The public shop shows the average and count. Comments are visible to staff. Each browser keeps a receipt per product, and the submission service limits repeated ratings from one network for a product each day.
 
-I keep IDs unchanged when editing an item because saved carts and shared links use them. To add a product, fill a new row. To mark it unavailable, set J to `TRUE`. To remove it entirely, clear the whole product row without touching row 1. Blank rows are ignored; duplicate IDs stop the catalogue from loading so an order cannot point at the wrong item.
-
-After editing, allow Google a short time to serve the change, then reload the shop and check the item. A GitHub publication is not needed for shop-only changes.
+The Free project is hosted in Mumbai. Keep periodic database exports while using the Free plan. The browser uses the publishable key in `assets/shop-api.js`. The `rate-product` function uses its Supabase-managed server credentials. The database schema and function source are in `supabase/`.
 
 ### Search, sharing and the cart
 
@@ -203,7 +193,8 @@ Serve the repository or `dist/` with a static HTTP server to test it; opening HT
 | `assets/studio-gallery.js`, `assets/studio-gallery.css` | Full-screen project photographs, 12-second playback, crossfades and gallery controls |
 | `styles/input.css`, `tailwind.config.cjs`, `assets/styles.css` | Tailwind source, scanned pages and compiled output |
 | `assets/catalogue.js` | Product parsing, search, cart, image and sharing helpers |
-| `assets/storefront.js` | Shop interactions and live catalogue loading |
+| `assets/storefront.js`, `assets/shop-api.js` | Shop interactions and Supabase catalogue access |
+| `assets/product-details.js`, `assets/product-details.css` | Product galleries, video and ratings |
 | `assets/studio-model.js`, `assets/studio.js` | Portfolio validation and page interactions |
 | `assets/studio-config.json` | Public workbook ID and Studio tab names |
 | `assets/studio-projects.json` | Validated portfolio snapshot served to visitors |
@@ -213,7 +204,7 @@ Serve the repository or `dist/` with a static HTTP server to test it; opening HT
 | `tests/` | Catalogue, image, production-asset and portfolio checks |
 | `docs/STUDIO_CONTENT.md` | Detailed Studio workflow and image credits |
 
-GitHub Pages uses **Settings → Pages → Source: GitHub Actions**. No private API key or paid database is needed for the current public catalogue. Google Sheets, the external Squarespace font source and externally hosted photographs still depend on their respective services.
+GitHub Pages uses **Settings → Pages → Source: GitHub Actions**. No private API key or paid database is needed for the current public catalogue. The shop uses Supabase. The Studio importer uses Google Sheets. Fonts and externally hosted media use their respective providers.
 
 Before merging website changes, I check desktop and phone layouts, policy and social links, search, product details, product and project deep links, keyboard navigation, cart refresh and the WhatsApp message. A successful build is followed by a check of the deployed pages.
 
@@ -222,8 +213,8 @@ Before merging website changes, I check desktop and phone layouts, policy and so
 | What I see | What I check |
 | --- | --- |
 | A product photo is missing | Open the URL directly without signing in. Replace page links, duplicated URLs or deleted images. The site displays a placeholder when an image fails. |
-| A sale price is not showing | Check H is `TRUE` and E is a positive number below D. |
-| The shop will not load | Check `Sheet1` is first, the public endpoint is still readable, the A–J column order is intact and product IDs are unique. Retry loading. |
+| A sale price is not showing | Check **is_on_sale** and enter a positive **sale_price** below **original_price**. |
+| The shop will not load | Open the Supabase project, resume it if paused, then retry the catalogue. Check **published** on missing items. |
 | A Studio edit is missing | Check `published`, then run the workflow with import checked and confirm deployment succeeded. |
 | A Studio import fails | Read its error. Check exact tab names, headers, unique IDs, gallery IDs, direct HTTPS URLs and required alt descriptions. |
 | “No published Studio projects” appears | Add a complete project and tick `published`. Use the separate empty-portfolio option only when deliberately removing all projects. |

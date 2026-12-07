@@ -12,7 +12,7 @@ test('production pages load local styles and all local image sources exist', () 
     const images = [...html.matchAll(/(?:src|srcset)="(assets\/[^"\n]+)"/g)]
         .flatMap(match => match[1].split(', ').map(source => source.split(' ')[0]));
     assert.ok(images.length > 0);
-    for (const image of images) assert.ok(fs.existsSync(path.join(root, image)), image);
+    for (const source of images) assert.ok(fs.existsSync(path.join(root, source.split(/[?#]/)[0])), source);
 });
 
 test('compiled CSS includes dynamic cart states, dialogs, card ratios and responsive layouts', () => {
