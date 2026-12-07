@@ -2,8 +2,6 @@
     'use strict';
 
     const catalogue = window.ArtPrimeCatalogue;
-    const sheetId = '1A7pErif9dQMJ8Q-yclWOFDSgKzUNg4qLFbm6u-_Be5k';
-    const sheetURL = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
     const byId = id => document.getElementById(id);
     const placeholder = new URL('assets/product-placeholder.svg', document.baseURI).href;
     let allProducts = [];
@@ -146,9 +144,7 @@
         const controller = new AbortController();
         const timeout = window.setTimeout(() => controller.abort(), 20000);
         try {
-            const response = await fetch(sheetURL, { cache: 'no-store', signal: controller.signal });
-            if (!response.ok) throw new Error('Catalogue request failed');
-            const products = catalogue.parseSheetResponse(await response.text(), document.baseURI);
+            const products = await window.ArtPrimeShop.products(controller.signal);
             if (request !== requestNumber) return;
             const reconciled = catalogue.reconcileCart(cart, products);
             allProducts = products;
@@ -230,14 +226,14 @@
         byId('modal-qty').textContent = selectedQty;
         byId('modal-title').textContent = product.name;
         byId('modal-desc').textContent = product.description;
-        setImage(byId('modal-image'), product.image, product.name);
+        if (!sameProduct) window.ArtPrimeProductDetails.open(product, setImage);
         byId('modal-price').replaceChildren(priceContent(product));
         byId('modal-sale-badge').replaceChildren();
         if (product.isOnSale && !product.isSoldOut) {
             byId('modal-sale-badge').append(element('div', 'absolute top-4 left-4 bg-terra text-white text-xs px-3 py-1 uppercase tracking-widest font-semibold z-10', 'Sale'));
         }
         byId('modal-sold-out-overlay').replaceChildren();
-        if (product.isSoldOut) byId('modal-sold-out-overlay').append(soldOutBadge());
+        if (product.isSoldOut) byId('modal-sold-out-overlay').append(element('span', 'detail-stock-label', 'Sold Out'));
         updateAddButton();
         byId('share-status').textContent = '';
         byId('share-link-fallback').classList.add('hidden');
@@ -262,6 +258,7 @@
     function closeModal({ syncRoute = true } = {}) {
         const wasOpen = modalIsOpen();
         byId('product-modal').classList.add('hidden');
+        window.ArtPrimeProductDetails.close();
         currentProduct = null;
         syncDialogs();
         if (wasOpen) restoreFocus(modalReturnFocus);

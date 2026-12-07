@@ -20,13 +20,13 @@ The earlier illustrative photographs remain as unused reference assets with thei
 
 The [Art Prime Admin workbook](https://docs.google.com/spreadsheets/d/1A7pErif9dQMJ8Q-yclWOFDSgKzUNg4qLFbm6u-_Be5k/edit) already has **Projects**, **ProjectImages** and **Instructions** tabs. Start entering project content in row 2. The headings below are a reference; do not paste a second header into the data rows.
 
-Keep **Sheet1** first because the shop reads the workbook's default tab. Keep the exact Studio tab names and row 1 headings. The workbook is publicly readable, so I put only public portfolio content here. Unpublished rows are still readable in the workbook and are not private storage for client details.
+Keep the exact Studio tab names and row 1 headings. The workbook is publicly readable, so I put only public portfolio content here. Unpublished rows are still readable in the workbook and are not private storage for client details.
 
 After entering the first projects, open **Actions → Publish website → Run workflow**, choose `main`, keep **Import the latest Projects and ProjectImages tabs before publishing** checked, leave the empty-portfolio option unchecked for a normal update, and run it. A failed import explains what needs correcting and leaves the previous live website available. GitHub Pages uses **Settings → Pages → Source: GitHub Actions** and publishes the shop, Studio and both policy pages together.
 
 An import with no published projects is blocked by default, keeping the illustrative studies or saved portfolio in place. To intentionally clear every project, I must select the separate empty-portfolio option. A normal push to `main` publishes the saved snapshot without importing the sheet.
 
-The workbook ID and tab names are in `assets/studio-config.json`. No API keys, database subscription or server are needed for this public portfolio workflow. Product updates continue to use the existing product sheet as before.
+The workbook ID and tab names are in `assets/studio-config.json`. No API keys, database subscription or server are needed for this public portfolio workflow. For shop products and customer ratings, use the Supabase Table Editor linked in the README.
 
 ## Projects tab — one row per project
 

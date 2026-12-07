@@ -30,6 +30,7 @@
     <link rel="preconnect" href="https://file.squarespace-cdn.com" crossorigin>
     <link rel="preload" href="https://file.squarespace-cdn.com/content/v2/namespaces/fonts/libraries/6a39885587a69a0a2379b8e2/assets/b573e57d-8ab9-4860-8930-d5e5e2fe5127/font.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/typography.css?v=rauschen-1">
+    <link rel="stylesheet" href="assets/product-details.css">
 </head>
 <body class="shop-page bg-light text-gray-800 font-sans antialiased flex flex-col min-h-screen">
     <a class="skip-link" href="#collections">Skip to the collection</a>
@@ -119,11 +120,23 @@
             </button>
             <div id="product-modal-content" class="bg-white w-full min-h-0 overflow-y-auto flex flex-col">
                 <div class="flex flex-col md:flex-row">
-                    <div class="md:w-1/2 bg-gray-100 min-h-[40vh] md:min-h-[60vh] relative">
-                        <div id="modal-sale-badge"></div>
-                        <img id="modal-image" src="assets/product-placeholder.svg" decoding="async" alt="Product details" class="absolute inset-0 w-full h-full object-contain p-6 md:p-10">
-                        <div id="modal-sold-out-overlay"></div>
-                    </div>
+                    <section id="product-gallery" class="md:w-1/2" aria-label="Product gallery">
+                        <div id="product-media-stage">
+                            <img id="modal-image" src="assets/product-placeholder.svg" decoding="async" alt="">
+                            <div id="product-video" hidden></div>
+                            <div id="modal-sale-badge"></div>
+                            <div id="modal-sold-out-overlay"></div>
+                        </div>
+                        <div id="product-gallery-controls" hidden>
+                            <div class="media-navigation">
+                                <span id="product-media-count" role="status"></span>
+                                <button type="button" id="previous-media" aria-label="Previous product view">←</button>
+                                <button type="button" id="next-media" aria-label="Next product view">→</button>
+                            </div>
+                            <div id="product-thumbnails" role="group" aria-label="Choose a product view"></div>
+                        </div>
+                        <button id="retry-product-media" class="detail-link" type="button" hidden>Retry loading gallery</button>
+                    </section>
                     <div class="md:w-1/2 p-8 md:p-16 flex flex-col justify-center">
                         <h2 id="modal-title" class="text-3xl md:text-4xl font-serif text-navy mb-4">Title</h2>
                         <p id="modal-price" class="text-xl text-terra mb-6 font-semibold">Price</p>
@@ -145,6 +158,20 @@
                             <label for="product-link" class="block text-sm text-gray-600 mb-2">Product link</label>
                             <input id="product-link" type="text" readonly class="w-full border border-gray-300 p-3 text-sm text-navy focus:outline-none focus:ring-2 focus:ring-terra">
                         </div>
+                        <section class="product-feedback" aria-label="Customer ratings">
+                            <p id="product-rating-summary"></p>
+                            <button id="rate-product-button" type="button" class="detail-link" aria-expanded="false" aria-controls="product-rating-form">Rate this product</button>
+                            <form id="product-rating-form" hidden>
+                                <fieldset><legend>Your rating</legend>
+                                    <div id="rating-stars" class="rating-stars"></div>
+                                </fieldset>
+                                <label for="rating-comment">Comment for Art Prime <span>(optional)</span></label>
+                                <textarea id="rating-comment" maxlength="500" rows="2"></textarea>
+                                <p class="rating-note">Approved scores count towards the average. Your comment goes to our team.</p>
+                                <button type="submit" class="rating-submit">Submit rating</button>
+                            </form>
+                            <p id="rating-status" role="status"></p>
+                        </section>
                     </div>
                 </div>
                 <div id="recommendations" class="p-8 md:p-12 bg-gray-50 border-t border-gray-200">
@@ -199,6 +226,8 @@
     <!-- Static storefront; catalogue and orders are handled in the browser. -->
     <script src="assets/site-motion.js" defer></script>
     <script src="assets/catalogue.js" defer></script>
-    <script src="assets/storefront.js" defer></script>
+    <script src="assets/shop-api.js" defer></script>
+    <script src="assets/product-details.js" defer></script>
+    <script src="assets/storefront.js?v=shop-db-1" defer></script>
 </body>
 </html>

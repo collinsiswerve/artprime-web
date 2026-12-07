@@ -1,0 +1,5 @@
+project_id = "artprime-web"
+
+[functions.rate-product]
+# The function checks the publishable API key and validates anonymous submissions.
+verify_jwt = false
