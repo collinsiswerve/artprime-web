@@ -2,19 +2,29 @@
 
 This is the website for Art Prime Interiors in Nairobi. I keep the shop easy to browse and use the Studio to showcase our interior design work. I manage the shop in Supabase and the Studio portfolio in Google Sheets.
 
-- [Visit the website](https://collinsiswerve.github.io/artprime-web/)
+- [Browse the shop](https://collinsiswerve.github.io/artprime-web/#collections)
+- [Explore the Studio portfolio](https://collinsiswerve.github.io/artprime-web/studio.html)
 - [Manage the shop in Supabase](https://supabase.com/dashboard/project/xxxmotwbszecciioiljx/editor)
 - [Open the Studio workbook](https://docs.google.com/spreadsheets/d/1A7pErif9dQMJ8Q-yclWOFDSgKzUNg4qLFbm6u-_Be5k/edit)
 - [Publish the website](https://github.com/collinsiswerve/artprime-web/actions/workflows/publish-site.yml)
 - [Read the detailed Studio guide](docs/STUDIO_CONTENT.md)
 
-The site is static HTML, CSS and JavaScript, hosted on GitHub Pages. Customers can search the collection, save a cart and send an enquiry through WhatsApp. There are no customer accounts or online payments on the website.
+## Latest updates
+
+*Checked on 8 December 2026.*
+
+- The shop catalogue moved from Google Sheets to Supabase. Each of the five published products currently has one photo, its original cover. Both the shop card and the product window load that photo from Art Prime’s website.
+- Each product window supports an ordered photo gallery and one optional video. Customers can rate a product from 1 to 5 stars. The public shop shows the average and count of approved ratings. Optional comments go to staff.
+- The Studio showcases five residential interior visualisations with 277 views in full-screen galleries. Its Google Sheets publishing workflow is described under [Updating the Studio](#updating-the-studio).
+
+The site is static HTML, CSS and JavaScript, hosted on GitHub Pages. Customers can search the collection, save a cart on their device and send an order enquiry through WhatsApp as a guest. Art Prime confirms payment and delivery in the conversation.
 
 ## Where I make changes
 
 | What I want to change | Where I edit it | When it appears |
 | --- | --- | --- |
 | Shop details, prices and availability | Supabase → public → products | On the next shop reload |
+| Product cover photo | Publish the file in `assets/shop/`, then set `public.products.cover_url` in Supabase | On the next shop reload |
 | Extra photos and product video | Supabase → public → product_media | When the product is reopened |
 | Customer rating approval | Supabase → shop_private → product_ratings | The approved average and count update on the next shop reload |
 | Studio project details and cover photos | `Projects` | After importing and publishing through GitHub Actions |
@@ -25,13 +35,17 @@ The site is static HTML, CSS and JavaScript, hosted on GitHub Pages. Customers c
 
 The Studio importer reads `Projects` and `ProjectImages` by name. The original shop tab is a reference copy from the migration.
 
-The workbook is publicly readable for the catalogue integration. It contains public product and portfolio content only. Client addresses, private project details, orders, payment records, passwords and API secrets belong elsewhere. An unchecked `published` box keeps a project off the Studio page; it does not make that row or its image links private.
+The workbook is publicly readable so the Studio importer can fetch the portfolio. Client addresses, private project details, orders, payment records, passwords and API secrets belong elsewhere. Rows and image links for unpublished projects are still visible to workbook readers.
 
 ## Updating the shop
 
 Open **Art Prime Shop → Table Editor**. In the **public** schema, choose **products**. Use a permanent text ID for each item because saved carts and shared product links use that ID. Enter its name, description, cover photo URL and regular price in KES. A sale requires a lower positive sale price and **is_on_sale**. Set **is_new_arrival** and **is_best_seller** for their collection tabs. Use **is_sold_out** to show an unavailable item or clear **published** to take it off the shop. Lower **sort_order** values appear first.
 
-The five original product covers are published in `assets/shop/` with the website. Supabase stores the full HTTPS address for each photo in **products → cover_url**. When replacing a site-hosted photo, publish its file and check the public URL before updating the product.
+**Replace a cover photo**
+
+1. Add the image to [assets/shop/](assets/shop/) with a descriptive new filename and publish it with the website.
+2. After deployment, open the file’s full HTTPS address in a private browser window and check that the photograph appears. The [published bookshelf cover](https://collinsiswerve.github.io/artprime-web/assets/shop/bookshelf.jpg) shows the URL format.
+3. Paste the address into **public → products → cover_url** for that item. Reload the shop, check the card and open the product to verify the larger view. The same field supplies both images.
 
 **Add gallery photos or a video.** In **public → product_media**, insert one row per additional view. Choose the **product_id**, set **kind** to `image` or `video`, paste an HTTPS **url**, and enter a short **alt_text** describing the view. Give the views sort orders such as 10, 20, 30. The product cover opens first. Each product supports one optional video. Use a YouTube watch, Shorts or share link with embedding enabled, or a direct playable MP4/WebM URL. On a phone, swipe between images or use the thumbnails and arrows. A video loads when the visitor selects Play.
 
@@ -118,9 +132,9 @@ A normal push to `main` publishes the snapshot already in the repository; it doe
 
 ## Preparing images
 
-Postimages still works. I use the **direct image link**, usually beginning `https://i.postimg.cc/`, rather than a `postimg.cc` page containing the image. The link should open the photograph itself in a private browser window without signing in. Paste only the URL, without Markdown, HTML or quotation marks. For Studio images, do not use **Insert → Image**, `IMAGE(...)` or a `HYPERLINK(...)` formula: those do not give the public importer a plain image URL.
+I keep shop photographs in `assets/shop/` so their availability follows the website. For externally hosted photographs, use a direct HTTPS image URL that opens the file in a private browser window. Paste the URL as plain text in Supabase or the Studio workbook. The Studio importer reads the cell text, so embedded images and spreadsheet image formulas are unsuitable.
 
-For Postimages, prepare a sharp WebP or JPEG before uploading because this site leaves its URLs intact. Aim for roughly 1,200–1,600 pixels on the long edge for product photos and around 1,600–2,000 for large portfolio views. Adjust compression to the photograph; a few hundred KB is a useful target where the detail allows it. Keep the original files separately. Replacing a photo with a new URL helps avoid stale browser caches.
+For new product photos and portfolio views, prepare a sharp WebP or JPEG before uploading. Aim for roughly 1,200–1,600 pixels on the long edge for product photos and around 1,600–2,000 for large portfolio views. Adjust compression to retain detail, aiming for a few hundred KB where practical. Keep the original files separately. Replacing a photo with a new URL helps avoid stale browser caches.
 
 Cloudinary is an optional alternative when I want automatic resizing. Public delivery URLs receive responsive widths and automatic format and quality. Unsplash and Pexels delivery URLs also receive responsive sizes. Signed URLs are preserved. A shared Google Drive page is not a direct image URL. The importer checks URL format and known sharing pages; it cannot keep an external photo host online. If a photo later fails to load, the website uses its local placeholder so browsing and enquiries keep working.
 
@@ -214,7 +228,8 @@ Before merging website changes, I check desktop and phone layouts, policy and so
 
 | What I see | What I check |
 | --- | --- |
-| A product photo is missing | Open the URL directly without signing in. Replace page links, duplicated URLs or deleted images. The site displays a placeholder when an image fails. |
+| A shop card or product window shows a blank cover | Open the address in `public.products.cover_url` in a private window. For a site-hosted file, check that deployment succeeded and the full path matches the filename, including case. |
+| A product has a cover but no gallery arrows | The arrows appear when there is more than one view. Check that the extra photo or video has a row in `public.product_media` with the correct `product_id`, `kind` and direct media URL or supported YouTube link. |
 | A sale price is not showing | Check **is_on_sale** and enter a positive **sale_price** below **original_price**. |
 | The shop will not load | Open the Supabase project, resume it if paused, then retry the catalogue. Check **published** on missing items. |
 | A Studio edit is missing | Check `published`, then run the workflow with import checked and confirm deployment succeeded. |
