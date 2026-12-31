@@ -11,8 +11,11 @@ This is the website for Art Prime Interiors in Nairobi. I keep the shop easy to 
 
 ## Latest updates
 
-*Checked on 8 December 2026.*
+*Updated on 31 December 2026.*
 
+- Shared product and Studio links now show the selected item's title, description and cover photo. The shop reserves space for product cards while it loads on phones.
+- Sale prices and cart text are easier to read. Product and project buttons use their visible captions, and the shop's phone and email links have larger tap targets.
+- The **Nordic Silhouette Floor Lamp** listing now describes the freestanding lamp shown in its photograph.
 - The shop catalogue moved from Google Sheets to Supabase. Each of the five published products currently has one photo, its original cover. Both the shop card and the product window load that photo from Art Prime’s website.
 - Each product window supports an ordered photo gallery and one optional video. Customers can rate a product from 1 to 5 stars. The public shop shows the average and count of approved ratings. Optional comments go to staff.
 - The Studio showcases five residential interior visualisations with 277 views in full-screen galleries. Its Google Sheets publishing workflow is described under [Updating the Studio](#updating-the-studio).
@@ -57,7 +60,9 @@ The Free project is hosted in Mumbai. Keep periodic database exports while using
 
 Search uses names and descriptions. It handles spacing, plurals and word order, and offers small spelling corrections when no exact match is found. The All, New Arrivals, Best Sellers and Sale filters apply to the search results.
 
-Product links use `?product=ID`; the Share product button opens native sharing or copies the link, with a selectable-link fallback. Studio links use `studio.html?project=ID` and open the project's gallery.
+Open an item and use **Share product** or **Copy project link** to share its title and cover. The browser address also works. Examples include the [Bookshelf](https://collinsiswerve.github.io/artprime-web/products/4/) and [Thika Greens House](https://collinsiswerve.github.io/artprime-web/projects/thika-greens-house/). Existing `?product=ID` and `studio.html?project=ID` links still open the item. Copy a fresh link from the item to use its individual preview.
+
+GitHub Pages builds previews from the published Supabase catalogue and the saved Studio portfolio on each deployment. A daily publish is scheduled for 06:23 Nairobi time. To refresh previews sooner, run **Publish website** and turn off **Import the latest Projects and ProjectImages tabs** unless the Studio workbook also needs importing. A new product can be shared immediately using its working shop link and gets its own preview after the next successful publish. Social apps may cache an earlier preview.
 
 The cart is saved in the visitor's browser under `artPrimeCart`. It is checked against current prices and stock after the catalogue loads. Removed or sold-out items are taken out, and changed prices are updated. If the catalogue cannot load, saved selections remain and ordering is disabled until a retry succeeds.
 
@@ -191,7 +196,7 @@ npm test
 npm run build:site
 ```
 
-`npm run build` compiles the minified Tailwind stylesheet into `assets/styles.css`. `npm run dev:css` watches style changes. Commit the generated stylesheet when it changes. `npm run build:site` also copies the four HTML pages and assets into `dist/`, the GitHub Pages deployment folder. Visitors download CSS, not the Tailwind compiler.
+`npm run build` compiles the minified Tailwind stylesheet into `assets/styles.css`. `npm run dev:css` watches style changes. Commit the generated stylesheet when it changes. `npm run build:site` prepares the four main pages, assets and individual sharing pages in `dist/`. It requires network access to the public Supabase catalogue. A failed catalogue read stops publication and leaves the last successful deployment in place.
 
 Serve the repository or `dist/` with a static HTTP server to test it; opening HTML directly from the filesystem does not reproduce fetch and sharing behaviour. `npm run check:studio` reads and validates the live Studio tabs without writing a file. It applies the same publication checks as the importer. To inspect an empty workbook without changing anything, use `npm run check:studio -- --allow-empty`.
 

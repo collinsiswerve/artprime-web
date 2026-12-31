@@ -1,6 +1,7 @@
 (function () {
     'use strict';
     const byId = id => document.getElementById(id);
+    const routes = window.ArtPrimeCatalogue.pageRoutes('project', document);
     const dialog = byId('project-dialog');
     let projects = [];
     let featured = [];
@@ -36,7 +37,7 @@
             image.onerror = null;
             image.removeAttribute('srcset');
             image.src = new URL('assets/product-placeholder.svg', document.baseURI).href;
-            image.alt = `${alt} — photograph unavailable`;
+            image.alt = alt ? `${alt} — photograph unavailable` : '';
             image.classList.remove('image-loading');
         };
         image.sizes = kind === 'stage' ? '(max-aspect-ratio: 8/5) 160vh, 100vw' : kind === 'thumbnail' ? '68px' : '(min-width: 768px) 48vw, 88vw';
@@ -105,15 +106,15 @@
         const fragment = document.createDocumentFragment();
         filtered.forEach(project => {
             const button = makeButton(undefined, 'project-tile', () => openProject(project.id));
-            button.setAttribute('aria-label', `Explore ${project.title}`);
             const picture = node('span', 'tile-image-wrap');
             const image = node('img');
             image.width = 800;
             image.height = 1000;
             image.loading = 'lazy';
             image.decoding = 'async';
-            setImage(image, project.coverImage, project.coverAlt);
-            picture.append(image);
+            setImage(image, project.coverImage, '');
+            const action = node('span', 'tile-action', 'View space');
+            picture.append(image, action);
             const caption = node('span', 'tile-caption');
             const details = node('span');
             details.append(node('h3', '', project.title), node('p', '', [project.location, project.category].filter(Boolean).join(' / ')));
@@ -128,19 +129,13 @@
         byId('project-grid').setAttribute('aria-label', `${filtered.length} ${filtered.length === 1 ? 'interior' : 'interiors'}`);
     }
 
-    function projectLink(id) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('project', id);
-        url.hash = '';
-        return url.href;
-    }
-
     function openProject(id, { syncRoute = true } = {}) {
         const project = projects.find(item => item.id === id);
         if (!project) return;
         const alreadyOpen = dialog.open;
         if (!alreadyOpen) returnFocus = document.activeElement;
         currentProject = project;
+        document.title = `${project.title} | Art Prime Studio`;
         byId('project-title').textContent = project.title;
         byId('project-category').textContent = project.category;
         byId('project-description').textContent = project.description;
@@ -153,11 +148,11 @@
             facts.append(fact);
         }
         byId('project-facts').replaceChildren(facts);
-        const enquiry = `Hello Art Prime, I'd like to discuss an interior design project. I was looking at ${project.title} in your Studio: ${projectLink(project.id)}`;
+        const enquiry = `Hello Art Prime, I'd like to discuss an interior design project. I was looking at ${project.title} in your Studio: ${routes.link(project.id)}`;
         byId('project-inquire').href = `https://wa.me/254748649103?text=${encodeURIComponent(enquiry)}`;
         byId('project-share-status').textContent = '';
         byId('project-share-fallback').hidden = true;
-        byId('studio-project-link').value = projectLink(project.id);
+        byId('studio-project-link').value = routes.link(project.id);
         const next = projects[(projects.indexOf(project) + 1) % projects.length];
         byId('next-project-title').textContent = next.title;
         byId('next-project').hidden = projects.length < 2;
@@ -166,28 +161,27 @@
         dialog.scrollTop = 0;
         byId('project-close').focus({ preventScroll: true });
         if (syncRoute) {
-            const url = projectLink(id);
-            if (new URL(window.location.href).searchParams.has('project')) window.history.replaceState(window.history.state, '', url);
+            const url = routes.link(id, window.location.href);
+            if (routes.id(window.location.href) !== null) window.history.replaceState(window.history.state, '', url);
             else window.history.pushState({ ...window.history.state, artPrimeStudio: true }, '', url);
         }
     }
 
     function closeProject({ syncRoute = true } = {}) {
         gallery.close();
+        document.title = routes.homeTitle;
         if (dialog.open) dialog.close();
         if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
-        if (syncRoute && new URL(window.location.href).searchParams.has('project')) {
+        if (syncRoute && routes.id(window.location.href) !== null) {
             if (window.history.state?.artPrimeStudio) window.history.back();
             else {
-                const url = new URL(window.location.href);
-                url.searchParams.delete('project');
-                window.history.replaceState(window.history.state, '', url);
+                window.history.replaceState(window.history.state, '', routes.close(window.location.href));
             }
         }
     }
 
     function handleRoute() {
-        const id = new URL(window.location.href).searchParams.get('project');
+        const id = routes.id(window.location.href);
         if (id && projects.some(project => project.id === id)) openProject(id, { syncRoute: false });
         else {
             if (dialog.open) closeProject({ syncRoute: false });
@@ -198,7 +192,7 @@
     async function copyProjectLink() {
         if (!currentProject) return;
         try {
-            await navigator.clipboard.writeText(projectLink(currentProject.id));
+            await navigator.clipboard.writeText(routes.link(currentProject.id));
             byId('project-share-status').textContent = 'Project link copied.';
         } catch (_) {
             byId('project-share-fallback').hidden = false;

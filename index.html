@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <!-- detail routes -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <!-- page metadata -->
     <title>Art Prime Interiors | Premium Furniture & Decor in Nairobi</title>
     <meta name="title" content="Art Prime Interiors | Premium Furniture & Decor in Nairobi">
     <meta name="description" content="Discover our curated collection of premium interior pieces, furniture, and decor designed to elevate your living and working environments in Kenya.">
@@ -23,9 +25,10 @@
     <meta name="twitter:image" content="https://collinsiswerve.github.io/artprime-web/assets/hero-1280.jpg">
 
     <link rel="canonical" href="https://collinsiswerve.github.io/artprime-web/">
+    <!-- end page metadata -->
     <link rel="icon" type="image/png" href="assets/artprime-logo.png">
     <link rel="stylesheet" href="assets/styles.css?v=rauschen-1">
-    <link rel="stylesheet" href="assets/atelier.css?v=rauschen-1">
+    <link rel="stylesheet" href="assets/atelier.css?v=collection-2">
     <meta name="theme-color" content="#f2efe8">
     <link rel="preconnect" href="https://file.squarespace-cdn.com" crossorigin>
     <link rel="preload" href="https://file.squarespace-cdn.com/content/v2/namespaces/fonts/libraries/6a39885587a69a0a2379b8e2/assets/b573e57d-8ab9-4860-8930-d5e5e2fe5127/font.woff2" as="font" type="font/woff2" crossorigin>
@@ -96,10 +99,11 @@
                     <p class="text-gray-700 mb-4">We couldn't load the collection. Please try again.</p>
                     <button type="button" onclick="loadCatalogue()" class="bg-navy text-white px-6 py-3 uppercase tracking-widest text-sm hover:bg-terra focus:outline-none focus:ring-2 focus:ring-terra focus:ring-offset-2">Retry loading</button>
                 </div>
-                <div id="loading-state" class="text-center py-20" role="status">
-                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-terra mx-auto mb-4"></div>
-                    <p class="text-gray-600 font-light tracking-widest uppercase text-sm">Loading Catalog...</p>
+                <div id="loading-state" role="status">
+                    <span class="sr-only">Loading the collection…</span>
+                    <div class="catalogue-skeleton grid grid-cols-2 lg:grid-cols-4" aria-hidden="true"><!-- loading cards --><i></i><i></i><i></i><i></i><i></i><!-- end loading cards --></div>
                 </div>
+                <noscript><p>Enable JavaScript to see current products and prices.</p></noscript>
 
                 <div id="product-grid" aria-busy="true" class="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12"></div>
 
@@ -203,7 +207,7 @@
             </button>
             <p id="cart-status" role="status" aria-live="polite" class="text-sm text-gray-600 text-center mt-3"></p>
             <button id="cart-retry" type="button" onclick="loadCatalogue()" class="hidden block mx-auto mt-3 border-b border-terra text-sm text-navy py-2 focus:outline-none focus:ring-2 focus:ring-terra">Retry loading the collection</button>
-            <p class="text-xs text-gray-500 text-center mt-3 font-light">Payment and delivery will be finalized via WhatsApp. Read our <a href="terms.html" class="underline">terms</a> and <a href="privacy.html" class="underline">privacy policy</a>.</p>
+            <p class="cart-help text-xs text-center mt-3 font-light">Payment and delivery will be finalized via WhatsApp. Read our <a href="terms.html" class="underline">terms</a> and <a href="privacy.html" class="underline">privacy policy</a>.</p>
         </div>
     </div>
 
@@ -225,9 +229,9 @@
 
     <!-- Static storefront; catalogue and orders are handled in the browser. -->
     <script src="assets/site-motion.js" defer></script>
-    <script src="assets/catalogue.js" defer></script>
+    <script src="assets/catalogue.js?v=detail-links-1" defer></script>
     <script src="assets/shop-api.js" defer></script>
     <script src="assets/product-details.js" defer></script>
-    <script src="assets/storefront.js?v=shop-db-1" defer></script>
+    <script src="assets/storefront.js?v=detail-links-1" defer></script>
 </body>
 </html>
