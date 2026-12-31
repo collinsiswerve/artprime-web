@@ -227,6 +227,42 @@
         return url.href;
     }
 
+    function detailRoutes(kind, base, entries) {
+        const home = new URL(kind === 'project' ? 'studio.html' : './', base);
+        const paths = new Map(entries);
+        const ids = new Map(entries.map(([id, path]) => [new URL(path, home).pathname, id]));
+        const pathOf = url => url.pathname.replace(/\/index\.html$/, '/').replace(/\/?$/, '/');
+        return {
+            id(href) {
+                const url = new URL(href);
+                return ids.get(pathOf(url)) ?? url.searchParams.get(kind);
+            },
+            link(id, from = home) {
+                const url = new URL(from);
+                url.pathname = paths.has(id) ? new URL(paths.get(id), home).pathname : home.pathname;
+                url.searchParams.delete(kind);
+                if (!paths.has(id)) url.searchParams.set(kind, id);
+                url.hash = '';
+                return url.href;
+            },
+            close(href) {
+                const url = new URL(href);
+                if (ids.has(pathOf(url))) url.pathname = home.pathname;
+                url.searchParams.delete(kind);
+                return url.href;
+            }
+        };
+    }
+
+    function pageRoutes(kind, doc) {
+        const manifest = doc.getElementById('detail-paths');
+        // Relative images, links and fetches keep their original base across pushState.
+        const base = doc.querySelector('base');
+        if (base) base.href = doc.baseURI;
+        return { ...detailRoutes(kind, doc.baseURI, manifest ? JSON.parse(manifest.textContent) : []),
+            homeTitle: manifest?.dataset.homeTitle || doc.title };
+    }
+
     function orderURL(items, ready) {
         if (!ready || !Array.isArray(items) || !items.length) return null;
         if (items.some(item => !validQuantity(item.qty) || money(item.price) === null || item.price <= 0)) return null;
@@ -239,5 +275,5 @@
     }
 
     return { normalize, flag, money, imageURL, imageVariants, productsFromRows, parseSheetResponse, priceOf, formatMoney,
-        savedCart, reconcileCart, searchProducts, productURL, orderURL, validQuantity, idOf };
+        savedCart, reconcileCart, searchProducts, productURL, detailRoutes, pageRoutes, orderURL, validQuantity, idOf };
 });

@@ -2,6 +2,7 @@
     'use strict';
 
     const catalogue = window.ArtPrimeCatalogue;
+    const routes = catalogue.pageRoutes('product', document);
     const byId = id => document.getElementById(id);
     const placeholder = new URL('assets/product-placeholder.svg', document.baseURI).href;
     let allProducts = [];
@@ -58,14 +59,14 @@
         const sizes = cartImage ? '80px' : kind === 'recommendation'
             ? '(min-width: 1280px) 336px, (min-width: 768px) calc((100vw - 224px) / 3), (min-width: 640px) calc((100vw - 144px) / 3), calc(100vw - 96px)'
             : '(min-width: 1280px) 296px, (min-width: 1024px) calc((100vw - 144px) / 4), (min-width: 640px) calc((100vw - 80px) / 2), calc(100vw - 48px)';
-        setImage(image, product.image, product.name, cartImage ? [80, 160, 240] : [320, 480, 640, 960], sizes);
+        setImage(image, product.image, cartImage ? product.name : '', cartImage ? [80, 160, 240] : [320, 480, 640, 960], sizes);
         return image;
     }
 
     function priceContent(product) {
         const fragment = document.createDocumentFragment();
         if (product.isOnSale) {
-            fragment.append(element('span', 'line-through text-gray-500 text-sm mr-2', catalogue.formatMoney(product.originalPrice)));
+            fragment.append(element('span', 'previous-price line-through text-sm mr-2', catalogue.formatMoney(product.originalPrice)), document.createTextNode(' '));
         }
         fragment.append(document.createTextNode(catalogue.formatMoney(catalogue.priceOf(product))));
         return fragment;
@@ -81,7 +82,6 @@
 
     function productCard(product, compact = false) {
         const card = button('text-left w-full group cursor-pointer flex flex-col focus:outline-none focus:ring-2 focus:ring-terra focus:ring-offset-2 rounded', undefined, () => openModal(product.id));
-        card.setAttribute('aria-label', `View details for ${product.name}${product.isSoldOut ? ', sold out' : ''}`);
         card.dataset.productId = product.id;
         const picture = element('div', compact
             ? 'relative overflow-hidden mb-3 bg-gray-100 aspect-square w-full'
@@ -225,6 +225,7 @@
         if (!sameProduct) selectedQty = 1;
         byId('modal-qty').textContent = selectedQty;
         byId('modal-title').textContent = product.name;
+        document.title = `${product.name} | Art Prime Interiors`;
         byId('modal-desc').textContent = product.description;
         if (!sameProduct) window.ArtPrimeProductDetails.open(product, setImage);
         byId('modal-price').replaceChildren(priceContent(product));
@@ -237,7 +238,7 @@
         updateAddButton();
         byId('share-status').textContent = '';
         byId('share-link-fallback').classList.add('hidden');
-        byId('product-link').value = catalogue.productURL(window.location.href, product.id);
+        byId('product-link').value = routes.link(product.id);
         byId('share-product-btn').textContent = typeof navigator.share === 'function' ? 'Share product' : 'Copy product link';
         const recommendations = document.createDocumentFragment();
         allProducts.filter(item => item.id !== product.id && !item.isSoldOut).slice(0, 3)
@@ -249,8 +250,8 @@
         syncDialogs();
         focusDialog(byId('product-modal'));
         if (syncRoute) {
-            const url = catalogue.productURL(window.location.href, product.id);
-            if (new URL(window.location.href).searchParams.has('product')) window.history.replaceState(window.history.state, '', url);
+            const url = routes.link(product.id, window.location.href);
+            if (routes.id(window.location.href) !== null) window.history.replaceState(window.history.state, '', url);
             else window.history.pushState({ ...window.history.state, artPrimeProduct: true }, '', url);
         }
     }
@@ -260,21 +261,20 @@
         byId('product-modal').classList.add('hidden');
         window.ArtPrimeProductDetails.close();
         currentProduct = null;
+        document.title = routes.homeTitle;
         syncDialogs();
         if (wasOpen) restoreFocus(modalReturnFocus);
-        if (syncRoute && new URL(window.location.href).searchParams.has('product')) {
+        if (syncRoute && routes.id(window.location.href) !== null) {
             if (window.history.state?.artPrimeProduct) window.history.back();
             else {
-                const url = new URL(window.location.href);
-                url.searchParams.delete('product');
-                window.history.replaceState(window.history.state, '', url);
+                window.history.replaceState(window.history.state, '', routes.close(window.location.href));
             }
         }
     }
 
     function handleProductRoute() {
         if (catalogueState !== 'ready') return;
-        const id = new URL(window.location.href).searchParams.get('product');
+        const id = routes.id(window.location.href);
         if (id !== null && allProducts.some(product => product.id === catalogue.idOf(id))) {
             byId('product-notice').textContent = '';
             openModal(id, { syncRoute: false });
@@ -292,7 +292,7 @@
 
     async function shareProduct() {
         if (!currentProduct) return;
-        const url = catalogue.productURL(window.location.href, currentProduct.id);
+        const url = routes.link(currentProduct.id);
         if (typeof navigator.share === 'function') {
             try {
                 await navigator.share({ title: `${currentProduct.name} | Art Prime Interiors`, url });
@@ -379,8 +379,8 @@
         for (const item of cart) {
             const row = element('div', 'flex items-center gap-4 border-b border-gray-100 pb-4');
             const details = element('div', 'flex-1 min-w-0');
-            details.append(element('h4', 'font-serif text-navy text-sm leading-tight break-words', item.name || 'Saved item'),
-                element('p', 'text-terra font-semibold text-sm mt-1', catalogueState === 'ready' ? catalogue.formatMoney(item.price * item.qty) : 'Confirming price…'));
+            details.append(element('h3', 'font-serif text-navy text-sm leading-tight break-words', item.name || 'Saved item'),
+                element('p', 'cart-line-total font-semibold text-sm mt-1', catalogueState === 'ready' ? catalogue.formatMoney(item.price * item.qty) : 'Confirming price…'));
             const quantity = element('div', 'flex items-center mt-3 border border-gray-200 w-fit rounded');
             quantity.append(cartAction(item, 'decrease', 'Decrease quantity for', '−', () => changeCartQty(item.id, -1)),
                 element('span', 'px-3 text-xs font-semibold text-navy', item.qty),
