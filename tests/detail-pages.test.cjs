@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { publishPages } = require('../scripts/prepare-site.cjs');
+const { publishPages, syncPublishedPages } = require('../scripts/prepare-site.cjs');
 const { detailRoutes } = require('../assets/catalogue.js');
 
 const site = 'https://example.test/artprime-web/';
@@ -50,3 +50,33 @@ for (const [kind, home, prefix] of [['product', 'index.html', 'products'], ['pro
         assert.equal(routes.id(landingURL), null);
     });
 }
+
+test('branch and artifact deployments serve identical previews across repeated updates and unpublishing', t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'artprime-publish-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const source = path.join(dir, 'source');
+    const built = path.join(dir, 'dist');
+    fs.mkdirSync(source);
+    const lamp = { id: '2', name: 'Floor Lamp', description: 'Soft light', image: 'media/lamp.jpg' };
+    for (const name of ['index.html', 'studio.html']) fs.copyFileSync(path.join(__dirname, '..', name), path.join(source, name));
+    function publish(products) {
+        fs.rmSync(built, { recursive: true, force: true });
+        fs.mkdirSync(built);
+        for (const [kind, file, items] of [['product', 'index.html', products], ['project', 'studio.html', []]]) {
+            publishPages(built, kind, fs.readFileSync(path.join(source, file), 'utf8'), items, site);
+        }
+        syncPublishedPages(built, source);
+    }
+    publish([lamp]);
+    const preview = path.join('products', '2', 'index.html');
+    const first = fs.readFileSync(path.join(source, preview), 'utf8');
+    publish([lamp]);
+    for (const name of ['index.html', 'studio.html', preview]) {
+        assert.equal(fs.readFileSync(path.join(source, name), 'utf8'), fs.readFileSync(path.join(built, name), 'utf8'));
+    }
+    assert.equal(first, fs.readFileSync(path.join(source, preview), 'utf8'));
+    assert.equal((first.match(/id="detail-paths"/g) || []).length, 1);
+    publish([]);
+    assert.equal(fs.existsSync(path.join(source, preview)), false);
+    assert.ok(!fs.readFileSync(path.join(source, 'index.html'), 'utf8').includes('products/2/'));
+});

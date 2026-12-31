@@ -48,15 +48,14 @@ jobs:
             npm run sync:studio
           fi
       - run: npm test
-      - run: npm run build:site
-      - name: Save the validated portfolio snapshot
-        if: github.event_name == 'workflow_dispatch' && inputs.refresh_projects
+      - run: npm run build:site -- --sync-pages
+      - name: Save published share pages and the validated portfolio
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/studio-projects.json
+          git add -A -- index.html studio.html products projects assets/studio-projects.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update Studio portfolio from Google Sheets"
+            git commit -m "Refresh published product and Studio pages"
             git push
           fi
       - uses: actions/configure-pages@v5
