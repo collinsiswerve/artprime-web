@@ -196,7 +196,9 @@ npm test
 npm run build:site
 ```
 
-`npm run build` compiles the minified Tailwind stylesheet into `assets/styles.css`. `npm run dev:css` watches style changes. Commit the generated stylesheet when it changes. `npm run build:site` prepares the four main pages, assets and individual sharing pages in `dist/`. It requires network access to the public Supabase catalogue. A failed catalogue read stops publication and leaves the last successful deployment in place.
+`npm run build` compiles the minified Tailwind stylesheet into `assets/styles.css`. `npm run dev:css` watches style changes. Commit the generated stylesheet when it changes. `npm run build:site` prepares the four main pages, assets and individual sharing pages in `dist/`. It requires network access to the public Supabase catalogue. A failed catalogue read stops the workflow before it publishes new previews.
+
+This repository also publishes from its `main` branch. The publishing workflow saves the same share pages in `products/` and `projects/` and updates the route lists in the two main templates. To prepare a change locally, run `npm run build:site -- --sync-pages` and commit the resulting files with the template change. Edit the main templates or the catalogue and portfolio records when changing an item page. The publishing workflow regenerates the individual HTML files.
 
 Serve the repository or `dist/` with a static HTTP server to test it; opening HTML directly from the filesystem does not reproduce fetch and sharing behaviour. `npm run check:studio` reads and validates the live Studio tabs without writing a file. It applies the same publication checks as the importer. To inspect an empty workbook without changing anything, use `npm run check:studio -- --allow-empty`.
 

@@ -5,6 +5,7 @@ const shop = require('../assets/shop-api.js');
 const studio = require('../assets/studio-model.js');
 
 const root = path.resolve(__dirname, '..');
+const generated = '<!-- Generated detail page. Edit the shop or Studio template and rebuild. -->';
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
@@ -22,11 +23,12 @@ function publishPages(target, kind, template, items, site) {
     const home = isShop ? './' : 'studio.html';
     if (isShop) {
         const placeholders = '<i></i>'.repeat(Math.min(items.length, 12));
-        template = template.replace(/<!-- loading cards -->.*?<!-- end loading cards -->/, placeholders);
+        template = template.replace(/<!-- loading cards -->.*?<!-- end loading cards -->/,
+            '<!-- loading cards -->' + placeholders + '<!-- end loading cards -->');
     }
     function withRoutes(base) {
-        return template.replace('<!-- detail routes -->', () =>
-            `<base href="${base}">\n    <script id="detail-paths" type="application/json" data-home-title="${escapeHTML(homeTitle)}">${manifest}</script>`);
+        return template.replace(/<!-- detail routes -->[\s\S]*?<!-- end detail routes -->/, () =>
+            `<!-- detail routes -->\n    <base href="${base}">\n    <script id="detail-paths" type="application/json" data-home-title="${escapeHTML(homeTitle)}">${manifest}</script>\n    <!-- end detail routes -->`);
     }
 
     fs.writeFileSync(path.join(target, isShop ? 'index.html' : 'studio.html'), withRoutes(home));
@@ -56,12 +58,32 @@ function publishPages(target, kind, template, items, site) {
     <meta name="twitter:image" content="${picture}">
     <meta name="twitter:image:alt" content="${alt}">`;
         const summary = `<noscript><section class="section-wrap"><h1>${escapeHTML(item.name)}</h1><p>${description}</p><img src="${picture}" alt="${alt}" width="640"></section></noscript>`;
-        const html = shell.replace(/<!-- page metadata -->[\s\S]*?<!-- end page metadata -->/, () => metadata)
+        const html = shell.replace(/<!-- page metadata -->[\s\S]*?<!-- end page metadata -->/, () => generated + '\n    ' + metadata)
             .replace(/<main\b[^>]*>/, main => main + summary);
         const folder = path.join(target, relative);
         fs.mkdirSync(folder, { recursive: true });
         fs.writeFileSync(path.join(folder, 'index.html'), html);
     });
+}
+
+function syncPublishedPages(target, source) {
+    // Branch-based Pages serves these files directly. Both publication paths must agree.
+    for (const file of ['index.html', 'studio.html']) fs.copyFileSync(path.join(target, file), path.join(source, file));
+    for (const name of ['products', 'projects']) {
+        const live = path.join(source, name);
+        const built = path.join(target, name);
+        fs.mkdirSync(live, { recursive: true });
+        for (const entry of fs.readdirSync(live, { withFileTypes: true })) {
+            if (!entry.isDirectory() || fs.existsSync(path.join(built, entry.name, 'index.html'))) continue;
+            const folder = path.join(live, entry.name);
+            const old = path.join(folder, 'index.html');
+            if (fs.existsSync(old) && fs.readFileSync(old, 'utf8').includes(generated)) {
+                fs.unlinkSync(old);
+                if (!fs.readdirSync(folder).length) fs.rmdirSync(folder);
+            }
+        }
+        if (fs.existsSync(built)) fs.cpSync(built, live, { recursive: true });
+    }
 }
 
 async function build() {
@@ -80,8 +102,9 @@ async function build() {
     })), site);
     for (const file of ['privacy.html', 'terms.html']) fs.copyFileSync(path.join(root, file), path.join(target, file));
     fs.cpSync(path.join(root, 'assets'), path.join(target, 'assets'), { recursive: true });
+    if (process.argv.includes('--sync-pages')) syncPublishedPages(target, root);
     console.log(`Static site prepared with ${products.length} product previews and ${projects.length} Studio previews.`);
 }
 
 if (require.main === module) build().catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = { publishPages };
+module.exports = { publishPages, syncPublishedPages };
